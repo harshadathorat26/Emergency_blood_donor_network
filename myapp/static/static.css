@@ -1,0 +1,57 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f7f7f7;
+}
+
+nav {
+    background: #c62828;
+    padding: 12px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+nav a, nav button {
+    color: white;
+    text-decoration: none;
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.content {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background: #eee;
+}
+
+form input, form select {
+    padding: 6px;
+    margin: 4px 0;
+}
+
+form button {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+}

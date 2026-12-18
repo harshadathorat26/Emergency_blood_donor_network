@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Available Donors</h2>
+
+<form method="get">
+    <input type="text" name="city" placeholder="City">
+    <select name="blood_group">
+        <option value="">Any blood group</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+    </select>
+    <button type="submit">Search</button>
+</form>
+
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Blood Group</th>
+        <th>City</th>
+        <th>Phone</th>
+        <th>Last Donated</th>
+    </tr>
+    {% for donor in donors %}
+    <tr>
+        <td>{{ donor.user.username }}</td>
+        <td>{{ donor.blood_group }}</td>
+        <td>{{ donor.city }}</td>
+        <td>{{ donor.phone }}</td>
+        <td>{{ donor.last_donated|default:"Never" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No donors found.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
