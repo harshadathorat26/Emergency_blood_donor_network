@@ -1,33 +1,76 @@
 {% extends 'base.html' %}
-
+{% load static %}
+{% block title %}Blood Requests{% endblock %}
 {% block content %}
-<h2>Blood Requests</h2>
-
-<form method="get">
-    <input type="text" name="city" placeholder="City">
-    <button type="submit">Search</button>
+<h1>Blood Requests</h1>
+<p class="subtitle">Open your request to see interested donors, or respond to a request near you.</p>
+<div class="scope">
+    <a href="{% url 'request_list' %}" {% if not mine %}aria-current="page"{% endif %}>All requests</a>
+    <a href="?mine=1" {% if mine %}aria-current="page"{% endif %}>My requests</a>
+</div>
+<form class="card filters" method="get">
+    {% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+    <div class="field">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" placeholder="e.g. Pune" value="{{ city }}">
+    </div>
+    <button class="btn">Search</button>
 </form>
-
+<div class="card table-wrap request-table">
 <table>
-    <tr>
-        <th>Patient</th>
-        <th>Blood Group</th>
-        <th>Hospital</th>
-        <th>City</th>
-        <th>Contact</th>
-        <th>Action</th>
-    </tr>
+    <thead><tr>
+        <th>Patient</th><th>Blood group</th><th>Hospital</th>
+        <th>Contact</th><th>Responses</th><th>Action</th>
+    </tr></thead>
+    <tbody>
     {% for r in requests %}
-    <tr>
-        <td>{{ r.patient_name }}</td>
-        <td>{{ r.blood_group }}</td>
-        <td>{{ r.hospital_name }}</td>
-        <td>{{ r.city }}</td>
-        <td>{{ r.contact_no }}</td>
-        <td><a href="{% url 'respond_to_request' r.id %}">I can donate</a></td>
-    </tr>
+        <tr id="request-{{ r.id }}" class="{% if r.is_fulfilled %}done{% endif %}{% if r.requested_by_id == user.id %} owned{% endif %}">
+            <td data-label="Patient">
+                <strong>{% if r.requested_by_id == user.id %}
+                    <a class="request-title" href="{% url 'interested_donors' r.id %}">{{ r.patient }}</a>
+                {% else %}{{ r.patient }}{% endif %}</strong>
+                <time class="sub" datetime="{{ r.created_at|date:'c' }}">{{ r.created_at|date:"d M Y, H:i" }}</time>
+            </td>
+            <td data-label="Blood group"><span class="blood">{{ r.blood_group }}</span></td>
+            <td data-label="Hospital">{{ r.hospital_name }}<span class="sub">{{ r.city }}</span></td>
+            <td data-label="Contact">{% if r.requested_by_id == user.id %}<a href="tel:{{ r.contact }}">{{ r.contact }}</a>{% else %}Private{% endif %}</td>
+            <td data-label="Responses">
+                {% if r.requested_by_id == user.id %}
+                    <a class="response-link" href="{% url 'interested_donors' r.id %}">{{ r.response_count }} interested →</a>
+                    <span class="sub">View donors</span>
+                {% else %}{{ r.response_count }} donor{{ r.response_count|pluralize }} responded{% endif %}
+            </td>
+            <td data-label="Action">
+                {% if r.is_fulfilled %}
+                    <span class="badge badge-ok">Fulfilled</span>
+                {% elif r.requested_by_id == user.id %}
+                    <form method="post" action="{% url 'mark_fulfilled' r.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline">Mark fulfilled</button>
+                    </form>
+                {% elif r.id in responded_ids %}
+                    <span class="badge badge-ok">You responded</span>
+                    <div class="sharing" data-endpoint="{% url 'share_position' r.id %}">
+                        <button type="button" class="btn btn-sm btn-outline geo-button" data-start="Share live distance" hidden>Share live distance</button>
+                        <small class="sub geo-status" role="status"></small>
+                        <small class="sub">Optional. Sends your device location to the server while this page is open. Only this requester sees your distance, never a map pin.</small>
+                    </div>
+                {% elif not is_donor %}
+                    <a class="btn btn-sm btn-outline" href="{% url 'register_donor' %}">Register to donate</a>
+                {% else %}
+                    <form method="post" action="{% url 'respond_to_request' r.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm">I can donate</button>
+                    </form>
+                    <small class="sub">Shares your username, phone, blood group, profile city and estimated distance with this requester.</small>
+                {% endif %}
+            </td>
+        </tr>
     {% empty %}
-    <tr><td colspan="6">No requests found.</td></tr>
+        <tr><td colspan="6" class="empty">No blood requests found. <a href="{% url 'create_request' %}">Request blood</a></td></tr>
     {% endfor %}
+    </tbody>
 </table>
+</div>
 {% endblock %}
+{% block scripts %}<script defer src="{% static 'proximity.js' %}"></script>{% endblock %}

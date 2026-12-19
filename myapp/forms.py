@@ -22,3 +22,9 @@ class BloodRequestForm(forms.ModelForm):
     class Meta:
         model = BloodRequest
         fields = ["patient_name", "blood_group", "hospital_name", "city", "contact_no"]
+
+    def clean_contact_no(self):
+        contact = self.cleaned_data['contact_no']
+        if not contact.isdigit() or len(contact) != 10:
+            raise forms.ValidationError("Enter a valid 10-digit contact number.")
+        return contact

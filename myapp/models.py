@@ -11,6 +11,8 @@ class Donor(models.Model):
     blood_group = models.CharField(choices=BLOOD_GROUPS,max_length = 3)
     last_donated = models.DateField(null = True ,blank = True)
     is_available = models.BooleanField(default = True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
     def __str__(self):
         return self.user.username
 

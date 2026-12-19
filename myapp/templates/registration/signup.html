@@ -1,9 +1,35 @@
 {% extends 'base.html' %}
+
+{% block title %}Sign up{% endblock %}
+
 {% block content %}
-<h2>Sign up</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign up</button>
-</form>
+
+<div class="card auth-card">
+
+    <h1>Create your account</h1>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {% include '_form_fields.html' %}
+
+        <button type="submit" class="btn btn-block">
+            Sign up
+        </button>
+
+    </form>
+
+    <p class="auth-alt">
+
+        Already registered?
+
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+
+    </p>
+
+</div>
+
 {% endblock %}

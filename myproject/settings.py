@@ -128,5 +128,5 @@ MAILERS = {
 }
 
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'donor_list'
-LOGOUT_REDIRECT_URL = 'donor_list'
+LOGIN_REDIRECT_URL = 'request_list'
+LOGOUT_REDIRECT_URL = 'login'

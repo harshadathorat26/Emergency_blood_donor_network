@@ -1,0 +1,58 @@
+<div class="results-head" data-state="{{ record.is_fulfilled|yesno:'closed,open' }}">
+    <h2>{{ rows|length }} of {{ total }} donor{{ total|pluralize }} <span>· Nearest first</span></h2>
+    <span class="update-note">{% if not record.is_fulfilled %}<span class="refresh-label"></span>{% endif %}{{ live_count }} live</span>
+</div>
+<p class="reference">
+    {% if origin_live %}<span class="live-dot"></span>From your device · updated {{ origin_age }}s ago
+    {% elif has_origin %}From {{ record.city }} city centre
+    {% elif total %}City coordinates unavailable. Use your device for distances or try again later.
+    {% else %}Request city · {{ record.city }}{% endif %}
+</p>
+<div class="card people">
+    {% for row in rows %}
+        <article class="person">
+            <span class="rank">{{ forloop.counter|stringformat:"02d" }}</span>
+            <div class="identity">
+                <span class="blood">{{ row.group }}</span>
+                <div>
+                    <h3>{{ row.name }}</h3>
+                    <p>{{ row.city }}{% if not row.available %} · <span class="unavailable">Marked unavailable</span>{% endif %}</p>
+                </div>
+            </div>
+            <div class="reading">
+                {% if row.device %}
+                    <span class="signal"><span class="live-dot"></span>Donor device</span>
+                    <small>{{ row.age }}s ago · ±{{ row.accuracy }} m</small>
+                {% else %}
+                    <span>Profile city</span>
+                    <small>No live reading</small>
+                {% endif %}
+            </div>
+            <div class="distance">
+                {% if row.distance is not None %}
+                    <strong>{% if row.distance < 0.05 and row.distance > 0 %}&lt;0.1{% else %}{{ row.distance|floatformat:1 }}{% endif %} km</strong>
+                    {% if row.live %}<small class="signal">Live distance</small>{% else %}<small>City estimate</small>{% endif %}
+                {% else %}
+                    <strong>–</strong><small>Unknown</small>
+                {% endif %}
+            </div>
+            <a href="tel:{{ row.phone }}" class="phone" id="call-{{ row.id }}" aria-label="Call {{ row.name }} on {{ row.phone }}">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                    <path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-3 1C10 20 4 14 3 6Q2.5 3 4 3Z"/>
+                </svg>
+                {{ row.phone }}
+            </a>
+        </article>
+    {% empty %}
+        <div class="empty">
+            {% if total %}
+                <h3>No donors match these filters</h3>
+                {% if live_only and not origin_live %}<p>Use your live location to see device-to-device distances.</p>{% endif %}
+                <a href="{% url 'interested_donors' record.id %}">Show all interested donors</a>
+            {% else %}
+                <h3>No responses yet</h3>
+                <p>Donors who select “I can donate” will appear here.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>

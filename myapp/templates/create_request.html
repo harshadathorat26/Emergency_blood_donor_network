@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Blood{% endblock %}
+
+{% block content %}
+
+<h1>Request Blood</h1>
+
+<p class="subtitle">
+    Share the patient's details so matching donors can respond.
+</p>
+
+<form method="post" class="card form-card">
+
+    {% csrf_token %}
+
+    {% include '_form_fields.html' %}
+
+    <button type="submit" class="btn btn-block">
+        Post Request
+    </button>
+
+</form>
+
+{% endblock %}

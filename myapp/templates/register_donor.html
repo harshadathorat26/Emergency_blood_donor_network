@@ -1,10 +1,26 @@
 {% extends 'base.html' %}
 
+{% block title %}My Donor Profile{% endblock %}
+
 {% block content %}
-<h2>Register as a Donor</h2>
-<form method="post">
+
+<h1>My Donor Profile</h1>
+
+<p class="subtitle">
+    Your city is converted to map coordinates so people
+    can find the nearest donors.
+</p>
+
+<form method="post" class="card form-card">
+
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Register</button>
+
+    {% include '_form_fields.html' %}
+
+    <button type="submit" class="btn btn-block">
+        Save Profile
+    </button>
+
 </form>
+
 {% endblock %}
